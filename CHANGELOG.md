@@ -3,7 +3,7 @@
 ## 1.9
 
 - Integrated v1.8 Addendum 01. An independent `...` leaves parameters unspecified. A starred declaration followed by `, ...` specifies zero or more arguments. Written parameter order leaves implementation order open.
-- Made the map-key colon explicit and required `keys` or `values` for constraints on map contents. Retained wildcard expansion to mapped values and the `attributes` selector for whole maps.
+- Distinguished named keyed collections from typed-key maps. An unnamed `[(*)]` index defaults to integer positions, while a named untyped key leaves the collection kind open. Use `{seq}` to require a sequence. Map contents still use explicit `keys` or `values` selectors, with wildcard expansion to mapped values and `attributes` for whole maps.
 - Required grouping when union and infix intersection mix. Defined callable return precedence and right-associative arrows. Clarified unique resolution in type extraction, including typed overload selection.
 - Distinguished iterator termination from yielded optional absence. Added `T[... <~ S]`, `T[... ~> R]`, and `T[... <~ S, ~> R]` for intermediate input and final results, with `->` accepted in place of the final-result marker `~>`. Distinguished a future of an iterator from asynchronous advancement.
 - Limited locality and temporal qualifiers to classifier instance populations and their attribute projections. Defined historical uniqueness by disjoint value sets belonging to distinct attributes on instances.

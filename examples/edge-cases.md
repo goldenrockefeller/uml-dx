@@ -4,7 +4,9 @@ These examples illustrate the [v1.9 specification](../spec/uml-dx.md).
 
 | Declaration or expression | Interpretation |
 | --- | --- |
-| `V[(*)key]` | A sequence with a named positional index. |
+| `T[(*)]` | An unnamed index. Read as a sequence with `Integer` positions by default. |
+| `V[(*)key]` | A keyed collection. Both map and sequence interpretations are possible. |
+| `V[(*)key] {seq}` | Explicitly a sequence, with `key` naming the positional index. |
 | `V[(*)key:(x: Int, y: Int)]` | A map with tuple keys. |
 | `V[(*):ID] {unique}` | Invalid. A constraint on map contents requires an explicit selector. |
 | `V[(*):ID] {values are unique}` | Distinct mapped values. |

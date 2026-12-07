@@ -81,24 +81,30 @@ An empty tuple can be composed with other types even though it has no fields. Fo
 
 ### 2.3 Collections and indexing
 
-Multiplicity describes how many values may occur. Indexing describes how those values are accessed. Parenthesized cardinality inside brackets introduces indexing; a key declaration follows the cardinality when a map is intended.
+Multiplicity describes how many values may occur. Indexing describes how those values are accessed. Parenthesized cardinality inside brackets introduces indexing. A key name, a key type, or both can follow the cardinality.
 
 | Notation | Meaning |
 | --- | --- |
 | `T[*] / T[N] / T[M..N]` | Unordered, unique multivalued property: unrestricted, exact or bounded count. |
 | `T? / T[0..1]` | Optional value: absent or one T. |
-| `T[] / T[(*)]` | Variable-length sequence with contiguous positional indices. |
+| `T[]` | Variable-length sequence with contiguous positional indices. |
+| `T[(*)]` | Variable-length indexed collection with an unnamed, untyped index. Read as a sequence with contiguous `Integer` positions by default. |
 | `T[(N)] / T[(M..N)]` | Fixed-length or bounded sequence. |
+| `V[(*)key]` | Keyed collection with a named key. Key type and collection kind are unspecified. |
+| `V[(*)key] {seq}` | Sequence with a named positional index. |
 | `V[(*):K] / V[(*)k:K]` | Map with key type K, unnamed or named k. |
 | `V[(N):K] / V[(M..N)k:K]` | Map with exact or bounded entry count. |
 | `T[...]` | Iterator or generator; incremental pull traversal. |
 
 Unparenthesized multiplicities retain UML defaults: unordered and unique unless modified. Sequences permit repeated values. Maps have unique keys, may repeat mapped values, are partial by default and do not guarantee traversal order. Cardinality counts entries, not values per key.
 
-A map declaration uses a colon after the cardinality and optional key name to introduce the key type. `V[(*):K]` and `V[(*)key:K]` are maps, including when `K` is a tuple or callable type. `V[(*)key]` is a sequence with a named positional index. An explicitly typed integer key may be noncontiguous. A key name identifies its role in the map. `V[K]` is invalid as map syntax.
+The variable-length form `T[(*)]` leaves the index unnamed and is read as an integer-indexed sequence by default. In `V[(*)key]`, the name communicates the key's role and leaves the collection kind open. A map or a sequence can satisfy that declaration. Use `{seq}` on the keyed collection when sequence behavior is required. In `V[(*)key] {seq}`, the name denotes a positional index.
+
+A colon after the cardinality and optional key name introduces a typed map key. `V[(*):K]` and `V[(*)key:K]` are maps, including when `K` is a tuple or callable type. An explicitly typed integer map key may be noncontiguous. `V[K]` is invalid as map syntax.
 
 ```text
-samples: Float[(*)sampleIndex]
+samples: Float[(*)sampleKey]
+sampleSequence: Float[(*)sampleIndex] {seq}
 employees: Employee[(*)employeeId: ID]
 pixels: Color[(*):(x: Int, y: Int)]
 queues: Job[][(*):String]
@@ -1299,7 +1305,8 @@ Use this table to locate the explanatory section for each symbol or phrase. The 
 | `(), (:A,:B), (x:A,y:B)` | Empty tuple or tuple components; a parameter list when followed by a return separator (2.2, 4.1). |
 | `A \| B; A & B` | Union and intersection. Group mixed uses at every level (2.2, 2.6). |
 | `T[*], T[N], T[M..N]` | Unordered multivalued property; unique by default (2.3). |
-| `T[], T[(N)], V[(*):K]` | Indexed sequence, fixed-length sequence, and keyed map (2.3). |
+| `T[]`, `T[(*)]`, `T[(N)]` | Variable-length sequence, unnamed index with a sequence default, and fixed-length sequence (2.3). |
+| `V[(*)key]`, `V[(*)key] {seq}`, `V[(*)key:K]` | Named keyed collection, named positional sequence, and typed-key map (2.3). |
 | `T[...]`, `T[... <~ S]`, `T[... ~> R]`, `T[... <~ S, ~> R]` | Iterator or generator forms. Use a comma between the send and final-result clauses. Either `~>` or `->` introduces the final result (4.5). |
 | `...`, `*args: T, ...` | Unspecified parameters / explicit variadic parameter (4.2). |
 | `T?, T[0..1]` | Optional presence (2.2-2.3). |
@@ -1338,6 +1345,7 @@ These defaults distinguish explicit guarantees from information the model leaves
 | Function-valued attribute | No required receiver unless requested. |
 | Unparenthesized multivalued property | Unordered and unique unless modified. |
 | Sequence and map | Sequence contiguous indexed; map partial, unique keys, no guaranteed traversal order; repeats in values permitted. |
+| Named key with omitted type | Collection kind and key type remain unspecified. Use `{seq}` to require a sequence (2.3). |
 | Generic variance | Invariant unless in or out given. |
 | Omitted operation return / bare arrow | No explicit presence or absence guarantee. Use Something or Nothing for explicit presence/absence. |
 | Population selector | `elements` for non-map collections. Map contents require `keys` or `values`. `attributes` selects whole attribute values. |
