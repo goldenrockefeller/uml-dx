@@ -11,6 +11,8 @@
 - Introduced callable types, population selectors, and constraint placement before examples that compose them. Restored explanatory prose, repaired the population overview table, and streamlined implementation asides.
 - Added selective specification and design connectivity through `«external»`, `uses`, and `participates in`. Added separate companion guides for design process and Provisions-and-Needs Collaboration.
 - Added sequence-diagram extensions for communication arrows, quantified interactions, and generalized returns, with a companion guide and five worked diagrams.
+- Added optional graphical views for textual class models, with arrows at the classifier, operation or capability, and identifier attribute levels. Added foreign-ID shorthand and an example of a plain-English population constraint attached to a referencing attribute.
+- Made visibility symbols directly applicable to classifier and package declarations, including when the enclosing namespace is implicit.
 
 ## 1.8
 

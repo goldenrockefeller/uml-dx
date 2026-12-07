@@ -37,7 +37,7 @@ Declarations are optional and non-exhaustive unless the governing notation or an
 
 #### How to read this specification
 
-This is an unofficial extension, not a replacement for UML. The structural notation is specified primarily for class models. Section 6.4 describes selected connectivity across design elements and workflows. Section 6.5 defines three sequence-diagram extensions. Section 7.3 illustrates other applications of the notation. See section 8.6 for the release history.
+This is an unofficial extension, not a replacement for UML. UML-DX class models are primarily textual. Section 6.4 describes selected connectivity across design elements and workflows. Section 6.5 defines three sequence-diagram extensions, and section 6.6 describes optional graphical class views. Section 7.3 illustrates other applications of the notation. See section 8.6 for the release history.
 
 The companion guides cover [sequence diagrams](../guide/sequence-diagrams.md), [iterative design](../guide/design-process.md), and [Provisions-and-Needs Collaboration](../guide/collaboration.md).
 
@@ -195,6 +195,43 @@ factory: () -> T[]
 `handlers` is a map of functions, `factories` is a sequence of functions, and `factory` is a function returning a sequence.
 
 A callable's return separator consumes the full return type to its right. Chained arrows associate to the right. `(:Event) -> A | B` is a callable returning `A | B`. Group a callable type that is itself a union or intersection operand, as in `((:Event) -> A) | B`.
+
+### 2.7 Visibility on declarations
+
+Place the visibility symbol directly before the declaration it applies to. This placement works for classifiers and packages as well as members, wherever the underlying UML visibility is applicable.
+
+| Symbol | Visibility |
+| --- | --- |
+| `+` | Public |
+| `-` | Private |
+| `#` | Protected |
+| `~` | Package |
+
+```text
++ NavigationEngine
+    - geometry: Geometry
+    + findRoute(...) -> Route
+
+- PathOptimizer
+    optimize(...) -> Route
+
+- GeometryProcessor
+    process(...)
+```
+
+For a package, place the symbol before `package`.
+
+```text
++ package Navigation
+    + NavigationEngine
+    - PathOptimizer
+
+- package GeometryUtilities
+    MeshProcessor
+    SpatialIndex
+```
+
+Visibility is interpreted relative to the enclosing namespace. The design context can leave the identity of that namespace implicit. Use each symbol where UML allows it. For example, a package can be marked public or private. Omitting the symbol leaves visibility unspecified in UML-DX.
 
 ## 3 Ownership, access and lifetime
 
@@ -726,12 +763,30 @@ The report relates to existing records by name. The membership constraint requir
 
 A relationship can use a qualified instance population as its target. For example, `records: Record[(*):ID] {keys are in local :Record.id}` requires each key to occur among the record IDs in the current locality.
 
+#### Referencing an identifier
+
+An attribute can refer to an existing instance by requiring its value to belong to a population of identifiers.
+
 ```text
+Customer
+    id: Integer {id}
+
 Order
-    customerId: type(Customer.id) {attributes are in :Customer.id}
+    id: Integer {id}
+    customerId: Integer {attributes are in :Customer.id}
 ```
 
-If Customer.id uniquely identifies a customer, a mandatory customerId names exactly one customer. Adding cross-instance attribute uniqueness gives at most one order per customer. Adding `{attributes across instances cover :Customer.id}` gives at least one. Together they establish one-to-one correspondence; map onto combines membership and coverage. UML associations remain available for direct object relationships.
+The same `customerId` declaration can use a shorter spelling:
+
+```text
+customerId: Integer {foreign id to Customer.id}
+```
+
+The shorthand requires an unambiguous target attribute that independently identifies instances throughout the model. For such a target, `{foreign id to Customer.id}` is equivalent to `{attributes are in :Customer.id}`. The usual type compatibility and optional-absence rules apply. Use the general population notation or an explicit constraint for composite or locally scoped identifiers.
+
+Here, a mandatory `customerId` names exactly one customer. Cross-instance uniqueness on `customerId` gives at most one order per customer. Adding `{attributes across instances cover :Customer.id}` gives at least one. Together they establish one-to-one correspondence. The `map onto` form combines membership and coverage.
+
+Population constraints can also be written in precise natural language. Attach the constraint to the attribute whose relationship it governs and name the participants and their cardinalities explicitly. See the [order and payment example](#75-order-and-payment-identifiers).
 
 #### Historical uniqueness and relationships
 
@@ -780,7 +835,7 @@ The find contract allows a linear worst case while requiring constant expected t
 
 ### 6.2 General constraints and OCL
 
-OCL (Object Constraint Language) is a declarative companion to UML for expressing invariants, preconditions, postconditions and derived values. Retain its conventions for pre, post, result and @pre. Ordinary constraints can also be written in precise natural language when formal syntax would obscure the intent.
+OCL (Object Constraint Language) is a declarative companion to UML for expressing invariants, preconditions, postconditions and derived values. Retain its conventions for pre, post, result and @pre. Ordinary constraints, including population constraints, can also be written in precise natural language.
 
 ```text
 withdraw(amount: Float) -> Nothing
@@ -977,6 +1032,20 @@ An invocation may have zero, one, or multiple returns. A return can arrive after
 When a recipient needs to distinguish intermediate results from completion, specify a terminal response or another completion condition. A response stream repeats correlated returns. A publication stream repeats recipient-independent emissions. Use an ordinary UML `loop` where repetition matters.
 
 The [sequence diagram guide](../guide/sequence-diagrams.md) has worked examples for all three extensions and guidance on ordering, cancellation, timing, and participant lifetimes.
+
+### 6.6 Graphical class views
+
+The textual declarations express the class model. Draw a graphical view when seeing selected connections together helps the reader. Use relationship arrows for the three kinds below, with each arrow attached to the declaration it relates.
+
+| Relationship | Arrow starts at | Arrow points to |
+| --- | --- | --- |
+| `specializes` or `realizes` | Specializing or realizing classifier | General classifier or realized specification |
+| `uses` | Operation or named capability that declares a use | Used operation or named capability |
+| Identifier reference | Attribute constrained to refer to an identifier | The referenced identifier attribute |
+
+Use the usual UML arrows for specialization and realization. An ordinary property such as `position: Position` can be read in its class's attribute list without a separate arrow to `Position`. Uses declared for whole classifiers or subsystems remain available in the textual model. Draw a `uses` arrow in a class view when both endpoint operations or capabilities are named.
+
+Either form in section 5.7 can supply a key-to-key arrow when the target identifier is unambiguous. For example, an arrow from `Order.customerId` begins at that attribute row and ends at the `Customer.id` row. Use attached constraints to state cardinality. See the [worked graphical view](#75-order-and-payment-identifiers).
 
 ## 7 Integrated design examples
 
@@ -1196,6 +1265,24 @@ externals:
 
 This arrangement expresses the same selected relationships for `requestNavigation`. A designer can also separate just one view, such as usage, when that makes the structural view easier to read.
 
+### 7.5 Order and payment identifiers
+
+The class view below brings together the references to `Order.id`. Each order item and payment names its order by ID. The payment's one-to-one constraint sits on the attribute that establishes that relationship.
+
+```text
+Order
+    id: Integer {id}
+
+Payment
+    order_id: Integer {foreign id to Order.id}
+        {Each Payment belongs to exactly one Order.
+         Each Order has exactly one Payment.}
+```
+
+![The OrderItem.order_id and Payment.order_id rows point to the Order.id row. The Payment.order_id row carries the one-to-one constraint.](../examples/assets/order-payment-foreign-id.png)
+
+The foreign ID supplies the target of the arrow. The attached text states how many instances participate on each side. Writing `{attributes are in :Order.id}` on either referencing attribute supplies the same connection.
+
 ## 8 Reference material
 
 Use these condensed tables to look up rules after reading the explanatory chapters. They summarize the existing semantics; they do not replace the normative explanations or add new rules.
@@ -1222,11 +1309,13 @@ Use this table to locate the explanatory section for each symbol or phrase. The 
 | `C<T>, literal N: Int` | Generic type and value parameters (2.4). |
 | `type(A.id)`, `type(A.f())`, `type(A.f(:Int))` | Extract attribute type or return specification, optionally with typed overload selection (2.4). |
 | `specializes; realizes` | Textual classifier relations; --\|> and ..\|> equivalents (2.5). |
+| `+`, `-`, `#`, `~` before a declaration | Public, private, protected, or package visibility on a classifier, package, or member as applicable (2.7). |
 | `[*], .keys, .values, .entries` | Population expansion and logical map projections (5.2). |
 | `:T._` | Infer the currently constrained attribute name (5.1). |
 | `local, global; historical, former` | Locality and temporal qualifiers for instance populations and their attribute projections (5.4). |
 | `unique, in, cover, onto, disjoint from` | Uniqueness and population relationships (5.5-5.7). |
 | `{id}, {local id}, {global id}` | Identity scope (5.6). |
+| `{foreign id to C.id}` | Shorthand for membership in the population of a single-attribute system-wide identifier (5.7). |
 | `{see Name}, {@Name}, {@}` | Named and anonymous constraint references (6.3). |
 | `O(n)~, O(n)*, O(n)~*` | Expected, amortized and expected amortized bounds (6.1). |
 | `«external»`, `externals:` | External element or group of declarations relative to the current design's responsibility boundary (6.4). |
@@ -1234,6 +1323,7 @@ Use this table to locate the explanatory section for each symbol or phrase. The 
 | `participates in`, `participates in:`, `workflows:` | Workflow or interaction participation. `workflows:` is shorthand for workflow targets (6.4). |
 | Solid filled, dashed open, solid open arrows | Directed invocation, correlated return, and recipient-independent publication in UML-DX sequence diagrams, respectively (6.5). |
 | `for each i ∈ S` and an indexed lifeline | Quantified interaction and binding to a participant for each index (6.5). |
+| Classifier, capability, or identifier arrow | A selected connection shown at the relevant declaration in a graphical class view (6.6). |
 
 ### 8.2 Defaults and omission semantics
 
@@ -1244,6 +1334,7 @@ These defaults distinguish explicit guarantees from information the model leaves
 | Attribute or return type T | Owned value unless access/ownership modifier changes it. |
 | Ordinary input parameter | Read-only reference contract; usable while valid. No implicit lifetime extension. |
 | Receiver of ordinary operation | Implicit containing instance; unmarked access not additionally specified. |
+| Omitted visibility | Visibility unspecified. An explicitly visible element can have an implicit enclosing namespace (2.7). |
 | Function-valued attribute | No required receiver unless requested. |
 | Unparenthesized multivalued property | Unordered and unique unless modified. |
 | Sequence and map | Sequence contiguous indexed; map partial, unique keys, no guaranteed traversal order; repeats in values permitted. |
@@ -1286,7 +1377,7 @@ The following definitions summarize the terminology used throughout the specific
 
 ### 8.4 Retained UML conventions
 
-Retain visibility (+, -, #, ~), static underlining and abstract italics (or `{static}` / `{abstract}`), derived / properties, classifiers, interfaces, data types, generalization, realization, aggregation/composition, associations and multiplicities. Standard enumeration notation is preferred. Constructors may use the classifier name, e.g. Buffer(size: Int), or retained «Create» / «Destroy» stereotypes. Constructor omission does not imply default construction. Operators may be quoted, e.g. + "+"(other: Vector3) -> Vector3. Nominal types remain distinct from aliases.
+Retain UML visibility meanings and applicability (section 2.7), static underlining and abstract italics (or `{static}` / `{abstract}`), derived / properties, classifiers, interfaces, data types, generalization, realization, aggregation/composition, associations and multiplicities. Standard enumeration notation is preferred. Constructors may use the classifier name, e.g. Buffer(size: Int), or retained «Create» / «Destroy» stereotypes. Constructor omission does not imply default construction. Operators may be quoted, e.g. + "+"(other: Vector3) -> Vector3. Nominal types remain distinct from aliases.
 
 ### 8.5 Related work, scope and formalization
 
@@ -1324,4 +1415,4 @@ Reorganizes the existing specification into concept-oriented chapters, unifying 
 
 #### Version 1.9 - consolidated revision
 
-Integrates Addendum 01. Clarifies map declarations and selectors, type precedence and extraction, iterator termination, scope qualifiers, historical uniqueness and optional absence. Adds send and final-result types for incremental interfaces. Defines selective specification and adds notation for external elements, usage dependencies, and workflow participation. Adds sequence-diagram rules for communication arrows, quantified interactions, and generalized returns. See the [changelog](../CHANGELOG.md) for the release summary.
+Integrates Addendum 01. Clarifies map declarations and selectors, type precedence and extraction, iterator termination, scope qualifiers, historical uniqueness and optional absence. Adds send and final-result types for incremental interfaces. Defines selective specification and adds notation for external elements, usage dependencies, and workflow participation. Adds sequence-diagram rules for communication arrows, quantified interactions, and generalized returns. Adds classifier and package visibility, foreign-ID shorthand, and graphical class views. See the [changelog](../CHANGELOG.md) for the release summary.
