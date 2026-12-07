@@ -4,17 +4,18 @@ Cooperating designers share the parts of their designs that affect one another, 
 
 This guide fits into the [iterative design process](design-process.md). The [UML-DX connectivity notation](../spec/uml-dx.md#64-design-connectivity) can make dependencies and external capabilities visible. The parties can use ordinary prose to record the status of their discussions and agreements.
 
-## Share the objective and the need
+## Establish shared understanding before negotiating solutions
 
-State what the design needs and why. A concrete solution can help start the discussion. Record it as a proposal until the parties agree on what they will rely on. A particular interface, representation, or performance bound can become a requirement when compatibility or another design objective calls for it.
+Engineers should communicate their needs without unnecessarily prescribing how another engineer fulfills them. Concrete solutions are welcome as proposals and may become requirements when justified by the design objectives.
 
-It is easy to mistake a proposed solution for the need itself, especially when the request names an operation or interface. Confirm the distinction before assessing the proposal or agreeing to provide it.
+### Collaboration guardrails
 
-### Speak, listen, and reply carefully
+- **Do not substitute a solution for a need.** Understand the objective behind a proposed solution before accepting, rejecting, or replacing it.
+- **Do not substitute assumptions for shared understanding.** Verify interpretations that could materially affect the design or restrict the available solutions.
+- **Do not unnecessarily constrain another engineer's design.** Identify and explicitly communicate the underlying need—the requirement that must remain satisfied regardless of the chosen solution. Avoid prematurely elevating a proposed solution into a requirement. When proposing a solution, make its status as a proposal unambiguous. Preserve the receiving engineer's freedom to determine how agreed needs are fulfilled.
+- **Do not mistake discussion for agreement.** Distinguish suggestions, expectations, and proposed capabilities from established commitments.
 
-- **Speak carefully.** State the needed outcome, explain why it matters, and label any proposed solution. Make actual constraints explicit. A backend engineer might say, “We need to start navigation from positions outside navigable geometry. One option is an operation called `findNearestNavigablePoint(...)`.”
-- **Listen carefully.** Restate the need in your own words and check any inference that could narrow the solution. The engine engineer might ask, “Do you need a route from that position, or does the backend also need the nearest navigable point as a separate result?”
-- **Reply carefully.** Say which part of the need you can meet, what conditions apply, and whether your answer is an offer, a proposal, or a commitment. The engine engineer might reply, “If you only need the route, we could handle that case in `findRoute(...)`. Let's agree on what it should return when there is no suitable starting point before we settle the interface.”
+The purpose of collaboration is to reconcile design needs, not merely to negotiate proposed solutions. Both parties share responsibility for establishing a common understanding of what is needed and what has been agreed upon.
 
 ## Distinguish provisions from commitments
 
