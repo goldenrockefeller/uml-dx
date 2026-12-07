@@ -773,7 +773,7 @@ Customer
 
 Order
     id: Integer {id}
-    customerId: Integer {attributes are in :Customer.id}
+    customerId: type(Customer.id) {attributes are in :Customer.id}
 ```
 
 The same `customerId` declaration can use a shorter spelling:
